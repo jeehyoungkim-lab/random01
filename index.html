@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>연구 그룹 확인 페이지</title>
+    <style>
+        body { font-family: 'Pretendard', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f7f9; }
+        .container { text-align: center; background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 350px; }
+        #content { display: none; }
+        input { padding: 12px; width: 80%; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        button { padding: 12px 24px; cursor: pointer; background-color: #2563eb; color: white; border: none; border-radius: 8px; font-weight: 600; transition: 0.2s; }
+        button:hover { background-color: #1d4ed8; }
+        .info-box { margin: 25px 0; padding: 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+        #number-display { font-size: 1.2rem; color: #64748b; margin-bottom: 5px; }
+        #type-display { font-size: 2rem; font-weight: bold; color: #1e293b; }
+        .highlight { color: #2563eb; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 비밀번호 입력 영역 -->
+    <div id="login-section" class="container">
+        <h2>🔒 접속 보호</h2>
+        <p style="color: #64748b;">비밀번호를 입력하세요.</p>
+        <input type="password" id="password-input" placeholder="Password">
+        <br>
+        <button onclick="checkPassword()">확인</button>
+        <p id="error-msg" style="color:red; font-size:0.85rem; margin-top: 10px;"></p>
+    </div>
+
+    <!-- 2. 메인 콘텐츠 영역 -->
+    <div id="content" class="container">
+        <h2>실험 데이터 확인</h2>
+        <div class="info-box">
+            <div id="number-display">현재 번호: <span class="highlight" id="num">-9</span></div>
+            <div id="type-display">---</div>
+        </div>
+        <button onclick="increaseNumber()">다음 단계로 증가</button>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 15px;">* 숫자는 자동으로 저장됩니다.</p>
+    </div>
+
+    <script>
+        // 설정 데이터
+        const CORRECT_PASSWORD = "1234"; // 비밀번호 설정
+        const PATTERN = "ABAABBAABBB"; // 패턴 설정
+        
+        // 초기화
+        let currentNumber = parseInt(localStorage.getItem('savedNumber')) || -9;
+
+        // 비밀번호 확인 함수
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === CORRECT_PASSWORD) {
+                // 세션 동안만 인증됨 (새로고침 시 다시 로그인 필요)
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                updateDisplay();
+            } else {
+                document.getElementById('error-msg').innerText = "비밀번호가 일치하지 않습니다.";
+            }
+        }
+
+        // 화면 업데이트 함수
+        function updateDisplay() {
+            document.getElementById('num').innerText = currentNumber;
+            
+            // 패턴에서 문자 가져오기 (음수 및 범위 초과 처리)
+            // -9부터 시작하므로 index를 계산 (패턴은 0번부터 시작함)
+            let index = currentNumber + 9; 
+            
+            // 패턴 범위를 벗어나지 않게 처리 (순환 구조)
+            let safeIndex = index % PATTERN.length;
+            if (safeIndex < 0) safeIndex = 0; 
+
+            let char = PATTERN.charAt(safeIndex);
+            let typeLabel = (char === 'A') ? "대조군" : "실험군";
+            
+            document.getElementById('type-display').innerText = typeLabel;
+        }
+
+        // 숫자 증가 및 저장 함수
+        function increaseNumber() {
+            currentNumber++;
+            localStorage.setItem('savedNumber', currentNumber); // 브라우저에 영구 저장
+            updateDisplay();
+        }
+
+        // 엔터키 입력 지원
+        document.getElementById('password-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+    </script>
+</body>
+</html>

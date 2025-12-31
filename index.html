@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>연구 그룹 확인 페이지</title>
+    <title>연구 데이터 확인</title>
     <style>
         body { font-family: 'Pretendard', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f7f9; }
         .container { text-align: center; background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 350px; }
@@ -19,7 +19,6 @@
 </head>
 <body>
 
-    <!-- 1. 비밀번호 입력 영역 -->
     <div id="login-section" class="container">
         <h2>🔒 접속 보호</h2>
         <p style="color: #64748b;">비밀번호를 입력하세요.</p>
@@ -29,54 +28,41 @@
         <p id="error-msg" style="color:red; font-size:0.85rem; margin-top: 10px;"></p>
     </div>
 
-    <!-- 2. 메인 콘텐츠 영역 -->
     <div id="content" class="container">
         <h2>실험 데이터 확인</h2>
         <div class="info-box">
             <div id="number-display">현재 번호: <span class="highlight" id="num"></span></div>
             <div id="type-display">---</div>
         </div>
-        <button onclick="increaseNumber()">다음 단계로 증가</button>
-        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 15px;">* 로그인 시 숫자가 자동으로 1 증가합니다.</p>
+        <p style="font-size: 0.85rem; color: #64748b;">확인이 완료되었습니다.<br>다음 확인 시 숫자가 자동 증가합니다.</p>
     </div>
 
     <script>
-        // 설정 데이터
-        const CORRECT_PASSWORD = "1234"; // 비밀번호
-        const PATTERN = "ABAABBAABBB"; // 패턴 (글자 수 제한 거의 없음)
+        const CORRECT_PASSWORD = "1234"; 
+        const PATTERN = "ABAABBAABBB"; 
         
-        // 초기 숫자 설정: 저장된 값이 없으면 -10으로 시작 (첫 로그인 시 -9가 되도록 함)
+        // 이전 숫자 불러오기 (없으면 -10부터 시작)
         let currentNumber = localStorage.getItem('savedNumber') ? parseInt(localStorage.getItem('savedNumber')) : -10;
 
-        // 비밀번호 확인 함수
         function checkPassword() {
             const input = document.getElementById('password-input').value;
             if (input === CORRECT_PASSWORD) {
+                // 로그인 성공 시에만 숫자 1 증가 후 저장
+                currentNumber++;
+                localStorage.setItem('savedNumber', currentNumber);
+                
                 document.getElementById('login-section').style.display = 'none';
                 document.getElementById('content').style.display = 'block';
-                
-                // [핵심] 로그인 성공 시 숫자를 먼저 1 증가시킨 후 표시
-                increaseNumber(); 
+                updateDisplay();
             } else {
                 document.getElementById('error-msg').innerText = "비밀번호가 일치하지 않습니다.";
             }
         }
 
-        // 숫자 증가 및 저장 함수
-        function increaseNumber() {
-            currentNumber++;
-            localStorage.setItem('savedNumber', currentNumber);
-            updateDisplay();
-        }
-
-        // 화면 업데이트 함수
         function updateDisplay() {
             document.getElementById('num').innerText = currentNumber;
             
-            // 패턴 위치 계산 (-9부터 시작하므로 index 보정)
             let index = currentNumber + 9; 
-            
-            // 패턴 범위를 순환하도록 설정
             let safeIndex = index % PATTERN.length;
             if (safeIndex < 0) safeIndex = 0; 
 
@@ -86,7 +72,6 @@
             document.getElementById('type-display').innerText = typeLabel;
         }
 
-        // 엔터키 입력 지원
         document.getElementById('password-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') checkPassword();
         });

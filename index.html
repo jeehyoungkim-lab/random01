@@ -33,43 +33,50 @@
     <div id="content" class="container">
         <h2>실험 데이터 확인</h2>
         <div class="info-box">
-            <div id="number-display">현재 번호: <span class="highlight" id="num">-9</span></div>
+            <div id="number-display">현재 번호: <span class="highlight" id="num"></span></div>
             <div id="type-display">---</div>
         </div>
         <button onclick="increaseNumber()">다음 단계로 증가</button>
-        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 15px;">* 숫자는 자동으로 저장됩니다.</p>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 15px;">* 로그인 시 숫자가 자동으로 1 증가합니다.</p>
     </div>
 
     <script>
         // 설정 데이터
-        const CORRECT_PASSWORD = "1234"; // 비밀번호 설정
-        const PATTERN = "ABAABBAABBB"; // 패턴 설정
+        const CORRECT_PASSWORD = "1234"; // 비밀번호
+        const PATTERN = "ABAABBAABBB"; // 패턴 (글자 수 제한 거의 없음)
         
-        // 초기화
-        let currentNumber = parseInt(localStorage.getItem('savedNumber')) || -9;
+        // 초기 숫자 설정: 저장된 값이 없으면 -10으로 시작 (첫 로그인 시 -9가 되도록 함)
+        let currentNumber = localStorage.getItem('savedNumber') ? parseInt(localStorage.getItem('savedNumber')) : -10;
 
         // 비밀번호 확인 함수
         function checkPassword() {
             const input = document.getElementById('password-input').value;
             if (input === CORRECT_PASSWORD) {
-                // 세션 동안만 인증됨 (새로고침 시 다시 로그인 필요)
                 document.getElementById('login-section').style.display = 'none';
                 document.getElementById('content').style.display = 'block';
-                updateDisplay();
+                
+                // [핵심] 로그인 성공 시 숫자를 먼저 1 증가시킨 후 표시
+                increaseNumber(); 
             } else {
                 document.getElementById('error-msg').innerText = "비밀번호가 일치하지 않습니다.";
             }
+        }
+
+        // 숫자 증가 및 저장 함수
+        function increaseNumber() {
+            currentNumber++;
+            localStorage.setItem('savedNumber', currentNumber);
+            updateDisplay();
         }
 
         // 화면 업데이트 함수
         function updateDisplay() {
             document.getElementById('num').innerText = currentNumber;
             
-            // 패턴에서 문자 가져오기 (음수 및 범위 초과 처리)
-            // -9부터 시작하므로 index를 계산 (패턴은 0번부터 시작함)
+            // 패턴 위치 계산 (-9부터 시작하므로 index 보정)
             let index = currentNumber + 9; 
             
-            // 패턴 범위를 벗어나지 않게 처리 (순환 구조)
+            // 패턴 범위를 순환하도록 설정
             let safeIndex = index % PATTERN.length;
             if (safeIndex < 0) safeIndex = 0; 
 
@@ -77,13 +84,6 @@
             let typeLabel = (char === 'A') ? "대조군" : "실험군";
             
             document.getElementById('type-display').innerText = typeLabel;
-        }
-
-        // 숫자 증가 및 저장 함수
-        function increaseNumber() {
-            currentNumber++;
-            localStorage.setItem('savedNumber', currentNumber); // 브라우저에 영구 저장
-            updateDisplay();
         }
 
         // 엔터키 입력 지원
